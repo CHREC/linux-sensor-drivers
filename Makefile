@@ -13,7 +13,7 @@ genx320-driver-objs += \
 SRC := $(shell pwd)
 
 all:
-	$(MAKE) -C $(KERNEL_SRC) M=$(SRC) -DIMXGIT_VER=$(GIT_HASH)
+	$(MAKE) -C $(KERNEL_SRC) M=$(SRC) 
 
 modules_install:
 	$(MAKE) -C $(KERNEL_SRC) M=$(SRC) modules_install
