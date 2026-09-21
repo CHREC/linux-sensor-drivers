@@ -408,7 +408,7 @@ static inline struct imx636 *to_imx636(struct v4l2_subdev *subdev)
  */
 static int imx636_read_reg(struct imx636 *imx636, u32 reg, u32 len, u32 *val)
 {
-	printk(KERN_WARNING "IMX636 READING FROM REG:0x%08X\n", reg);
+	//printk(KERN_WARNING "IMX636 READING FROM REG:0x%08X\n", reg);
 
 	struct i2c_client *client = v4l2_get_subdevdata(&imx636->sd);
 	struct i2c_msg xfer[2] = {0};
@@ -433,7 +433,7 @@ static int imx636_read_reg(struct imx636 *imx636, u32 reg, u32 len, u32 *val)
 		for (i = 0; i < len; i++) {
 			val[i] = be32_to_cpu(val[i]);
 			dev_dbg(imx636->dev, "read 0x%x", val[i]);
-			printk(KERN_WARNING "IMX636 READ FROM REG:0x%08X VAL:0x%08X\n", reg, val[i]);
+			//printk(KERN_WARNING "IMX636 READ FROM REG:0x%08X VAL:0x%08X\n", reg, val[i]);
 		}
 		ret = 0;
 	}
@@ -451,7 +451,7 @@ static int imx636_read_reg(struct imx636 *imx636, u32 reg, u32 len, u32 *val)
  */
 static int imx636_write_reg(struct imx636 *imx636, u32 reg, const u32 val)
 {
-	printk(KERN_WARNING "IMX636 WRITING TO REG:0x%08X VAL:0x%08X\n", reg, val);
+	//printk(KERN_WARNING "IMX636 WRITING TO REG:0x%08X VAL:0x%08X\n", reg, val);
 	struct i2c_client *client = v4l2_get_subdevdata(&imx636->sd);
 	struct i2c_msg xfer = {0};
 	u32 buf[2] = {0};
@@ -471,7 +471,7 @@ static int imx636_write_reg(struct imx636 *imx636, u32 reg, const u32 val)
 		dev_warn(imx636->dev, "write ret %d", ret);
 		ret = (ret < 0) ? ret : -EIO;
 	}
-	printk(KERN_WARNING "IMX636 WROTE TO REG:0x%08X VAL:0x%08X\n", reg, val);
+	//printk(KERN_WARNING "IMX636 WROTE TO REG:0x%08X VAL:0x%08X\n", reg, val);
 
 	return ret;
 }
@@ -685,7 +685,7 @@ static int imx636_apply_format(struct imx636 *imx636, u32 format_code)
 		return ret;
 	imx636->format_code = format_code;
 	eoi_value = eoi_pipeline_control_cfg(imx636);
-	printk(KERN_WARNING "IMX636 APPLYING EOI VALUE: %08X\n", eoi_value);
+	//printk(KERN_WARNING "IMX636 APPLYING EOI VALUE: %08X\n", eoi_value);
 	return imx636_write_reg(imx636, IMX636_EOI_PIPELINE_CONTROL, eoi_value);
 }
 
@@ -972,10 +972,10 @@ static int imx636_reconfigure_csi2(struct imx636 *imx636)
 
 	/* Power down CSI-2 and D-PHY */
 		imx636_read_reg(imx636, IMX636_MIPI_STREAM, 1, &tempVal);
-	printk(KERN_WARNING "IMX636 IMX636_MIPI_STREAM: 0x%08x\n", tempVal);
+	//printk(KERN_WARNING "IMX636 IMX636_MIPI_STREAM: 0x%08x\n", tempVal);
 	RET_ON(imx636_write_reg(imx636, IMX636_MIPI_STREAM, 0));
 		imx636_read_reg(imx636, IMX636_MIPI_STREAM, 1, &tempVal);
-	printk(KERN_WARNING "IMX636 IMX636_MIPI_STREAM: 0x%08x\n", tempVal);
+	//printk(KERN_WARNING "IMX636 IMX636_MIPI_STREAM: 0x%08x\n", tempVal);
 	RET_ON(imx636_clear_reg(imx636, IMX636_MIPI_ESCAPE_CTRL, IMX636_MIPI_ESCAPE_CLK_EN));
 	RET_ON(imx636_clear_reg(imx636, IMX636_MIPI_POWER, IMX636_MIPI_POWER_RST_W));
 	RET_ON(imx636_write_reg(imx636, IMX636_MIPI_DPHY_POWER, 0));
@@ -1018,7 +1018,7 @@ static int imx636_reconfigure_csi2(struct imx636 *imx636)
 	}
 
 	imx636_read_reg(imx636, IMX636_MIPI_PL_RG_7, 1, &tempVal);
-	printk(KERN_WARNING "IMX636 MIPI PL RG 7: 0x%08x\n", tempVal);
+	//printk(KERN_WARNING "IMX636 MIPI PL RG 7: 0x%08x\n", tempVal);
 
 	RET_ON(imx636_set_reg(imx636, IMX636_DV_CTRL, IMX636_DV_PC_CLKDIVEN));
 	RET_ON(imx636_set_reg(imx636, IMX636_DV_CTRL, IMX636_DV_PC_SYSCLKEN));
@@ -1062,7 +1062,7 @@ static int imx636_reconfigure_csi2(struct imx636 *imx636)
 		IMX636_MIPI_RG_BIASEN | IMX636_MIPI_RG_LPREGEN));
 	usleep_range(200, 300);
 	imx636_read_reg(imx636, IMX636_MIPI_DPHY_POWER, 1, &tempVal);
-	printk(KERN_WARNING "IMX636 IMX636_MIPI_DPHY_POWER: 0x%08x\n", tempVal);
+	//printk(KERN_WARNING "IMX636 IMX636_MIPI_DPHY_POWER: 0x%08x\n", tempVal);
 	if (imx636->quirk_fixed_packet_size) {
 		/* Only close packet when MIPI_PACKET_SIZE is reached */
 		RET_ON(imx636_clear_reg(imx636, IMX636_MIPI_CONTROL,
@@ -1071,12 +1071,12 @@ static int imx636_reconfigure_csi2(struct imx636 *imx636)
 
 	/* Re-enable stream and control */
 	imx636_read_reg(imx636, IMX636_MIPI_STREAM, 1, &tempVal);
-	printk(KERN_WARNING "IMX636 IMX636_MIPI_STREAM: 0x%08x\n", tempVal);
+	//printk(KERN_WARNING "IMX636 IMX636_MIPI_STREAM: 0x%08x\n", tempVal);
 	RET_ON(imx636_write_reg(imx636, IMX636_MIPI_STREAM, 1));
 	imx636_read_reg(imx636, IMX636_MIPI_STREAM, 1, &tempVal);
-	printk(KERN_WARNING "IMX636 IMX636_MIPI_STREAM: 0x%08x\n", tempVal);
+	//printk(KERN_WARNING "IMX636 IMX636_MIPI_STREAM: 0x%08x\n", tempVal);
 	RET_ON(imx636_set_reg(imx636, IMX636_MIPI_CONTROL, IMX636_MIPI_CSI_ENABLE));
-	printk(KERN_WARNING "IMX636 CSI-2 RECONFIGURED\n");
+	//printk(KERN_WARNING "IMX636 CSI-2 RECONFIGURED\n");
 	return 0;
 }
 
@@ -1110,13 +1110,13 @@ static int imx636_tune_analog(struct imx636 *imx636)
  */
 static int imx636_init(struct imx636 *imx636)
 {
-	printk(KERN_WARNING "IMX636 INIT\n");
+	//printk(KERN_WARNING "IMX636 INIT\n");
 	RET_ON(imx636_reconfigure_csi2(imx636));
-	printk(KERN_WARNING "IMX636 CSI2 Reconfigured\n");
+	//printk(KERN_WARNING "IMX636 CSI2 Reconfigured\n");
 	RET_ON(imx636_tune_analog(imx636));
-	printk(KERN_WARNING "IMX636 TUNED\n");
+	//printk(KERN_WARNING "IMX636 TUNED\n");
 	RET_ON(imx636_apply_format(imx636, imx636->format_code));
-	printk(KERN_WARNING "IMX636 INITIALIZED");
+	//printk(KERN_WARNING "IMX636 INITIALIZED");
 	imx636->initialized = true;
 	return 0;
 }
@@ -1189,7 +1189,7 @@ static int imx636_start_streaming(struct imx636 *imx636, enum event_src src)
 
 	u32 tempVal;
 	imx636_read_reg(imx636, IMX636_MIPI_PL_RG_7, 1, &tempVal);
-	printk(KERN_WARNING "IMX636 MIPI PL RG 7: 0x%08x\n", tempVal);
+	//printk(KERN_WARNING "IMX636 MIPI PL RG 7: 0x%08x\n", tempVal);
 
 	return 0;
 }
@@ -1233,46 +1233,46 @@ static int imx636_set_stream(struct v4l2_subdev *sd, int enable)
 {
 	struct imx636 *imx636 = to_imx636(sd);
 	int ret;
-	printk(KERN_WARNING "IMX636 STREAING\n");
+	//printk(KERN_WARNING "IMX636 STREAING\n");
 	mutex_lock(&imx636->mutex);
 
 	if (imx636->streaming == enable) {
 		mutex_unlock(&imx636->mutex);
 		return 0;
 	}
-	printk(KERN_WARNING "IMX636 STREAING ENABLE: %d\n", enable);
+	//printk(KERN_WARNING "IMX636 STREAING ENABLE: %d\n", enable);
 	if (enable) {
 		/* the sensor must be enabled, and the startup sequence locks the mutex too */
 		mutex_unlock(&imx636->mutex);
 		// RET_ON(pm_runtime_resume_and_get(imx636->dev));
 		mutex_lock(&imx636->mutex);
-		printk(KERN_WARNING "IMX636 STREAING ENABLED\n");
+		//printk(KERN_WARNING "IMX636 STREAING ENABLED\n");
 		/* I don't know if V4L2 core prevents two s_stream in parallel */
 		if (imx636->streaming == enable) {
-			printk(KERN_WARNING "IMX636 STREAM ALREADY ENABLED\n");
+			//printk(KERN_WARNING "IMX636 STREAM ALREADY ENABLED\n");
 			mutex_unlock(&imx636->mutex);
 			//pm_runtime_put(imx636->dev);
 			return 0;
 		}
 		imx636_stop_streaming(imx636);
-		printk(KERN_WARNING "IMX636 STARTING STREAMING\n");
+		//printk(KERN_WARNING "IMX636 STARTING STREAMING\n");
 		ret = imx636_start_streaming(imx636, imx636->pattern_ctrl->val);
 		if (ret) {
-			printk(KERN_WARNING "IMX636 STREAMING RETURNED: %d\n", ret);
+			//printk(KERN_WARNING "IMX636 STREAMING RETURNED: %d\n", ret);
 			mutex_unlock(&imx636->mutex);
 			//pm_runtime_put(imx636->dev);
 			return ret;
 		}
 		imx636->streaming = true;
 		mutex_unlock(&imx636->mutex);
-		printk(KERN_WARNING "IMX636 STREAM DONE\n");
+		//printk(KERN_WARNING "IMX636 STREAM DONE\n");
 	} else {
-		printk(KERN_WARNING "IMX636 STOPPING STREAMING\n");
+		//printk(KERN_WARNING "IMX636 STOPPING STREAMING\n");
 		imx636_stop_streaming(imx636);
 		imx636->streaming = false;
 		mutex_unlock(&imx636->mutex);
 		//pm_runtime_put(imx636->dev);
-		printk(KERN_WARNING "IMX636 STOPPING STREAMING DONE\n");
+		//printk(KERN_WARNING "IMX636 STOPPING STREAMING DONE\n");
 	}
 
 	return 0;
@@ -1548,7 +1548,7 @@ static void disable_power_and_clock(struct imx636 *imx636)
  */
 static int imx636_power_on(struct device *dev)
 {
-	printk(KERN_WARNING "IMX636 POWERING ON");
+	//printk(KERN_WARNING "IMX636 POWERING ON");
 	struct v4l2_subdev *sd = dev_get_drvdata(dev);
 	struct imx636 *imx636 = to_imx636(sd);
 	int ret;
@@ -1595,7 +1595,7 @@ error_checking_boot:
 	disable_power_and_clock(imx636);
 error_enable_power_and_clock:
 	mutex_unlock(&imx636->mutex);
-	printk(KERN_WARNING "IMX636 || FUCK ||\n");
+	//printk(KERN_WARNING "IMX636 || FUCK ||\n");
 	return ret;
 }
 
@@ -1886,7 +1886,7 @@ static void create_end_of_frame_marker_controls(struct imx636 *imx636)
 
 static int pattern_s_ctrl(struct v4l2_ctrl *ctrl)
 {
-	printk(KERN_WARNING "IMX636 Setting Power Control\n");
+	//printk(KERN_WARNING "IMX636 Setting Power Control\n");
 	struct imx636 *imx636 =
 		container_of(ctrl->handler, struct imx636, ctrls);
 
@@ -1895,9 +1895,9 @@ static int pattern_s_ctrl(struct v4l2_ctrl *ctrl)
 	 */
 	if (!imx636->streaming)
 		return 0;
-	printk(KERN_WARNING "IMX636 Stopping Streaming\n");
+	//printk(KERN_WARNING "IMX636 Stopping Streaming\n");
 	imx636_stop_streaming(imx636);
-	printk(KERN_WARNING "IMX636 Stopped Streaming\n");
+	//printk(KERN_WARNING "IMX636 Stopped Streaming\n");
 	return imx636_start_streaming(imx636, ctrl->val);
 }
 
@@ -2089,7 +2089,7 @@ static int imx636_probe(struct i2c_client *client)
 	pm_runtime_resume(imx636->dev);
 	pm_runtime_idle(imx636->dev);
 	//pm_runtime_forbid(imx636->dev);
-		printk(KERN_WARNING "IMX636 DRIVERS:\t0x%08X\n", IMXGIT_VER)
+		//printk(KERN_WARNING "IMX636 DRIVERS:\t0x%08X\n", IMXGIT_VER)
 
 		return 0;
 
