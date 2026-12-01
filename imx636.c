@@ -965,17 +965,12 @@ static int imx636_reconfigure_csi2(struct imx636 *imx636)
 			imx636->bus_cfg.link_frequencies[imx636->link_freq_ctrl->val]);
 		return -EINVAL;
 	}
-		u32 tempVal;
 
 	/* Disable MIPI CSI-2 */
 	RET_ON(imx636_clear_reg(imx636, IMX636_MIPI_CONTROL, IMX636_MIPI_CSI_ENABLE));
 
 	/* Power down CSI-2 and D-PHY */
-		imx636_read_reg(imx636, IMX636_MIPI_STREAM, 1, &tempVal);
-	//printk(KERN_WARNING "IMX636 IMX636_MIPI_STREAM: 0x%08x\n", tempVal);
 	RET_ON(imx636_write_reg(imx636, IMX636_MIPI_STREAM, 0));
-		imx636_read_reg(imx636, IMX636_MIPI_STREAM, 1, &tempVal);
-	//printk(KERN_WARNING "IMX636 IMX636_MIPI_STREAM: 0x%08x\n", tempVal);
 	RET_ON(imx636_clear_reg(imx636, IMX636_MIPI_ESCAPE_CTRL, IMX636_MIPI_ESCAPE_CLK_EN));
 	RET_ON(imx636_clear_reg(imx636, IMX636_MIPI_POWER, IMX636_MIPI_POWER_RST_W));
 	RET_ON(imx636_write_reg(imx636, IMX636_MIPI_DPHY_POWER, 0));
@@ -1017,9 +1012,6 @@ static int imx636_reconfigure_csi2(struct imx636 *imx636)
 		return -EIO;
 	}
 
-	imx636_read_reg(imx636, IMX636_MIPI_PL_RG_7, 1, &tempVal);
-	//printk(KERN_WARNING "IMX636 MIPI PL RG 7: 0x%08x\n", tempVal);
-
 	RET_ON(imx636_set_reg(imx636, IMX636_DV_CTRL, IMX636_DV_PC_CLKDIVEN));
 	RET_ON(imx636_set_reg(imx636, IMX636_DV_CTRL, IMX636_DV_PC_SYSCLKEN));
 	RET_ON(imx636_set_reg(imx636, IMX636_GLOBAL_CTRL, IMX636_SYS_CLK_EN));
@@ -1042,11 +1034,11 @@ static int imx636_reconfigure_csi2(struct imx636 *imx636)
        /*
         * Specific writes to analog block
         * Came from psee-video.c
-        * I'm not sure if its necessary but might as well try it
+        * Not necessary
         */
-       RET_ON(imx636_write_reg(imx636, 0x0010A000, 0x000B0501));
-       RET_ON(imx636_write_reg(imx636, 0x0010A008, 0x00002405));
-       RET_ON(imx636_write_reg(imx636, 0x0010A004, 0x000B0501));
+    //    RET_ON(imx636_write_reg(imx636, 0x0010A000, 0x000B0501));
+    //    RET_ON(imx636_write_reg(imx636, 0x0010A008, 0x00002405));
+    //    RET_ON(imx636_write_reg(imx636, 0x0010A004, 0x000B0501));
 
 	/* Power up D-PHY */
 	/* The LDOs are still up, no need to re-enable them */
@@ -1061,8 +1053,7 @@ static int imx636_reconfigure_csi2(struct imx636 *imx636)
 	RET_ON(imx636_write_reg(imx636, IMX636_MIPI_DPHY_POWER,
 		IMX636_MIPI_RG_BIASEN | IMX636_MIPI_RG_LPREGEN));
 	usleep_range(200, 300);
-	imx636_read_reg(imx636, IMX636_MIPI_DPHY_POWER, 1, &tempVal);
-	//printk(KERN_WARNING "IMX636 IMX636_MIPI_DPHY_POWER: 0x%08x\n", tempVal);
+
 	if (imx636->quirk_fixed_packet_size) {
 		/* Only close packet when MIPI_PACKET_SIZE is reached */
 		RET_ON(imx636_clear_reg(imx636, IMX636_MIPI_CONTROL,
@@ -1070,11 +1061,7 @@ static int imx636_reconfigure_csi2(struct imx636 *imx636)
 	}
 
 	/* Re-enable stream and control */
-	imx636_read_reg(imx636, IMX636_MIPI_STREAM, 1, &tempVal);
-	//printk(KERN_WARNING "IMX636 IMX636_MIPI_STREAM: 0x%08x\n", tempVal);
 	RET_ON(imx636_write_reg(imx636, IMX636_MIPI_STREAM, 1));
-	imx636_read_reg(imx636, IMX636_MIPI_STREAM, 1, &tempVal);
-	//printk(KERN_WARNING "IMX636 IMX636_MIPI_STREAM: 0x%08x\n", tempVal);
 	RET_ON(imx636_set_reg(imx636, IMX636_MIPI_CONTROL, IMX636_MIPI_CSI_ENABLE));
 	//printk(KERN_WARNING "IMX636 CSI-2 RECONFIGURED\n");
 	return 0;
@@ -1156,8 +1143,9 @@ static int imx636_start_streaming(struct imx636 *imx636, enum event_src src)
 		.pix_roi_slope_p = 3, /* default value */
 	};
 
-	if (!imx636->initialized)
-			RET_ON(imx636_init(imx636));
+	// Not necessary
+	// if (!imx636->initialized)
+	// 		RET_ON(imx636_init(imx636));
 
 	/* MIPI CSI-2 enable */
 	RET_ON(imx636_set_reg(imx636, IMX636_MIPI_CONTROL, IMX636_MIPI_CSI_ENABLE));
@@ -1186,10 +1174,6 @@ static int imx636_start_streaming(struct imx636 *imx636, enum event_src src)
 	default:
 		return -EINVAL;
 	}
-
-	u32 tempVal;
-	imx636_read_reg(imx636, IMX636_MIPI_PL_RG_7, 1, &tempVal);
-	//printk(KERN_WARNING "IMX636 MIPI PL RG 7: 0x%08x\n", tempVal);
 
 	return 0;
 }
@@ -1564,25 +1548,25 @@ static int imx636_power_on(struct device *dev)
 	if (ret)
 		goto error_checking_boot;
 	dev_dbg(dev, "boot magic check passed");
-	imx636_check_boot(imx636);
+	// imx636_check_boot(imx636);
 
 	ret = imx636_init(imx636);
 	if (ret)
 		goto error_init;
 	dev_dbg(dev, "base configuration done");
-	imx636_check_boot(imx636);
+	// imx636_check_boot(imx636);
 
 	ret = __v4l2_ctrl_handler_setup(imx636->sd.ctrl_handler);
 	if (ret)
 		goto error_v4l2_ctrl_handler_setup;
 	dev_dbg(dev, "V4L2 controls applied");
-	imx636_check_boot(imx636);
+	// imx636_check_boot(imx636);
 	ret = imx636_set_roi_rect(imx636, &imx636->crop);
 	if (ret)
 		goto error_set_roi_rect;
 	dev_dbg(dev, "region of interest applied");
 
-	imx636_check_boot(imx636);
+	// imx636_check_boot(imx636);
 
 	mutex_unlock(&imx636->mutex);
 	return 0;
@@ -1595,7 +1579,6 @@ error_checking_boot:
 	disable_power_and_clock(imx636);
 error_enable_power_and_clock:
 	mutex_unlock(&imx636->mutex);
-	//printk(KERN_WARNING "IMX636 || FUCK ||\n");
 	return ret;
 }
 
@@ -2077,12 +2060,6 @@ static int imx636_probe(struct i2c_client *client)
 	imx636->crop.left = 0;
 	imx636->crop.width = PIXEL_ARRAY_WIDTH;
 	imx636->crop.height = PIXEL_ARRAY_HEIGHT;
-
-	uint readret;
-	uint val;
-	val = 0;
-	readret = imx636_read_reg(imx636, IMX636_MBX_MISC, 1, &val);
-
 
 	pm_runtime_set_active(imx636->dev);
 	// pm_runtime_enable(imx636->dev);
