@@ -1143,9 +1143,8 @@ static int imx636_start_streaming(struct imx636 *imx636, enum event_src src)
 		.pix_roi_slope_p = 3, /* default value */
 	};
 
-	// Not necessary
-	// if (!imx636->initialized)
-	// 		RET_ON(imx636_init(imx636));
+	if (!imx636->initialized)
+		RET_ON(imx636_init(imx636));
 
 	/* MIPI CSI-2 enable */
 	RET_ON(imx636_set_reg(imx636, IMX636_MIPI_CONTROL, IMX636_MIPI_CSI_ENABLE));
